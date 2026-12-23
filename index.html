@@ -74,8 +74,8 @@ img{max-width:100%;display:block}
         <h1>人手不足時代を乗り切る<br>柔軟な人材確保と<em>完全調理済み食品の活用</em></h1>
         <div class="when"><b>2027.1.26</b><span>（火）14:00〜15:00</span></div>
         <div class="chips"><span>オンライン開催（Zoom）</span><span>参加無料</span></div>
-        <a class="cta js-cta" data-pos="hero" href="#ZOOM_URL" target="_blank" rel="noopener">Zoomで申し込む（無料）</a>
-        <p class="cta-note">Zoomのお申し込みページへ移動します <span class="todo">ZoomのURL未設定</span></p>
+        <a class="cta js-cta" data-pos="hero" href="https://zoom.us/webinar/register/WN_EPLnoIWfTPCPP1vfE3UvJQ" target="_blank" rel="noopener">Zoomで申し込む（無料）</a>
+        <p class="cta-note">Zoomのお申し込みページへ移動します</p>
       </div>
       <div class="faces">
         <div class="face guest"><img src="assets/matsumoto.jpg" alt="カイテク株式会社 執行役員 松本良太"><p>カイテク株式会社 執行役員<strong>松本 良太</strong></p></div>
@@ -222,7 +222,7 @@ img{max-width:100%;display:block}
       <div><dt>企画・運営</dt><dd><a href="https://asulever.com/webinar-content/">株式会社アスレバ</a></dd></div>
     </dl>
     <div class="center">
-      <a class="cta js-cta" data-pos="bottom" href="#ZOOM_URL" target="_blank" rel="noopener">Zoomで申し込む（無料）</a>
+      <a class="cta js-cta" data-pos="bottom" href="https://zoom.us/webinar/register/WN_EPLnoIWfTPCPP1vfE3UvJQ" target="_blank" rel="noopener">Zoomで申し込む（無料）</a>
       <p class="cta-note">Zoomのお申し込みページへ移動します</p>
     </div>
   </div>
@@ -273,10 +273,22 @@ footer a{color:#fff}
 </script>
 <script>
 {
+  // 集客元（utm_source）ごとにZoomの申込URLを振り分ける。末尾なし・不明はアスレバ本線
+  const ZOOM = {
+    asulever: 'https://zoom.us/webinar/register/WN_EPLnoIWfTPCPP1vfE3UvJQ',
+    cookdeli: 'https://zoom.us/webinar/register/5117979255559/WN_EPLnoIWfTPCPP1vfE3UvJQ',
+    caitech:  'https://zoom.us/webinar/register/2617979255722/WN_EPLnoIWfTPCPP1vfE3UvJQ'
+  };
+  let src = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+  try {
+    if (src) sessionStorage.setItem('wb_src', src); else src = sessionStorage.getItem('wb_src') || '';
+  } catch (e) {}
+  const key = ZOOM[src] ? src : 'asulever';
   // CTAクリックを計測（GTM/GA4が入っていれば送る）
   for (const a of document.querySelectorAll('.js-cta')) {
+    a.href = ZOOM[key];
     a.addEventListener('click', () => {
-      const d = { event: 'webinar_cta_click', cta_position: a.dataset.pos, webinar_id: 'cookdeli-01' };
+      const d = { event: 'webinar_cta_click', cta_position: a.dataset.pos, webinar_id: 'cookdeli-01', zoom_route: key, utm_source: src || '(none)' };
       (window.dataLayer = window.dataLayer || []).push(d);
       if (typeof window.gtag === 'function') window.gtag('event', 'webinar_cta_click', d);
     });
