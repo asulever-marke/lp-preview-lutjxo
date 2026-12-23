@@ -250,6 +250,20 @@ footer a{color:#fff}
   <div class="wrap">本ページはウェビナー支援サービスを提供する <a href="https://asulever.com/webinar-content/">株式会社アスレバ</a> が運営しています。</div>
 </footer>
 
+<style>
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(43,36,32,.92);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:16px;transform:translateY(110%);transition:transform .25s}
+.sticky.on{transform:none}
+.sticky p{margin:0;color:#fff;font-size:14px;line-height:1.4}
+.sticky p b{display:block;font-size:16px}
+.sticky .cta{padding:12px 28px;font-size:16px;min-height:48px;box-shadow:0 4px 0 #b8401c}
+@media(max-width:600px){.sticky p{display:none}.sticky .cta{width:100%}}
+body{padding-bottom:76px}
+</style>
+<div class="sticky" id="sticky" aria-hidden="true">
+  <p><b>1/26（火）14:00〜15:00</b>オンライン開催・参加無料</p>
+  <a class="cta js-cta" data-pos="sticky" href="https://zoom.us/webinar/register/WN_EPLnoIWfTPCPP1vfE3UvJQ" target="_blank" rel="noopener" tabindex="-1">Zoomで申し込む（無料）</a>
+</div>
+
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -284,6 +298,18 @@ footer a{color:#fff}
     if (src) sessionStorage.setItem('wb_src', src); else src = sessionStorage.getItem('wb_src') || '';
   } catch (e) {}
   const key = ZOOM[src] ? src : 'asulever';
+  // 追従CTA：ファーストビューと下の申込ボタンが見えていない間だけ表示
+  const bar = document.getElementById('sticky');
+  const seen = new Set();
+  const io = new IntersectionObserver(es => {
+    for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+    const on = seen.size === 0 && window.scrollY > 200;
+    bar.classList.toggle('on', on);
+    bar.setAttribute('aria-hidden', String(!on));
+    bar.querySelector('a').tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll('.js-cta:not([data-pos=sticky])').forEach(el => io.observe(el));
+  addEventListener('scroll', () => io.takeRecords && bar.classList.toggle('on', seen.size === 0 && scrollY > 200), { passive: true });
   // CTAクリックを計測（GTM/GA4が入っていれば送る）
   for (const a of document.querySelectorAll('.js-cta')) {
     a.href = ZOOM[key];
